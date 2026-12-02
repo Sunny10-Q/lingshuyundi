@@ -21,14 +21,15 @@ public class TokenGatewayFilter implements GatewayFilter, Ordered {
     private MyConfig myConfig;
 
     public TokenGatewayFilter(MyConfig myConfig, AuthFilter authFilter) {
-        this.myConfig = myConfig;
-        this.authFilter = authFilter;
+        this.myConfig = myConfig;  //配置（白名单）
+        this.authFilter = authFilter; //鉴权接口
     }
 
     @Override
     public Mono<Void> filter(ServerWebExchange exchange, GatewayFilterChain chain) {
         //1. 校验请求路径，如果是白名单，直接放行
         String path = exchange.getRequest().getPath().toString();
+        // 判断请求路径是否在白名单中
         if (StrUtil.startWithAny(path, this.myConfig.getNoAuthPaths())) {
             //直接放行
             return chain.filter(exchange);
@@ -70,13 +71,22 @@ public class TokenGatewayFilter implements GatewayFilter, Ordered {
             return exchange.getResponse().setComplete();
         }
 
-        //4. 校验通过，向下游传递用户信息和token
-        exchange.getRequest().mutate().header(Constants.GATEWAY.USERINFO, JSONUtil.toJsonStr(authUserInfoDTO));
-        exchange.getRequest().mutate().header(Constants.GATEWAY.TOKEN, token);
+        //4. 校验通过，向下游传递用户信息和token（存放到请求头中）
+        // 注意：mutate() 只返回 builder，必须 build() 后构造新的 exchange 才会真正生效
+        // lambda 内需 final 变量
+        final String userInfoJson = JSONUtil.toJsonStr(authUserInfoDTO);
+        final String tokenValue = token;
+        ServerWebExchange newExchange = exchange.mutate()
+                .request(builder -> builder
+                        .header(Constants.GATEWAY.USERINFO, userInfoJson)
+                        .header(Constants.GATEWAY.TOKEN, tokenValue)
+                )
+                .build();
         //4.1 校验通过放行
-        return chain.filter(exchange);
+        return chain.filter(newExchange);
     }
 
+    //过滤器优先级
     @Override
     public int getOrder() {
         return Integer.MIN_VALUE;
