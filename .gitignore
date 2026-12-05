@@ -1,7 +1,88 @@
-.idea
-target/
+# ============ IDE / 编辑器 ============
+.idea/
+.vscode/
 *.iml
-# ��Ŀ���ĵ�������ֿ��ϴ������� README ������
-/AGENTS.md
-/CLAUDE.md
-/README.md
+*.ipr
+*.iws
+.claude/settings.local.json
+AGENTS.local.md
+*.local.md
+
+# ============ OS 系统文件 ============
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ============ 通用构建产物 ============
+target/
+build/
+dist/
+out/
+node_modules/
+*.egg-info/
+__pycache__/
+*.py[cod]
+*.class
+*.o
+*.so
+
+# ============ 日志 ============
+logs/
+*.log
+*.log.*
+eagle.log
+
+# ============ 密钥 / 环境 ============
+.env
+.env.*
+!.env.example
+
+# ============ 模型文件 ============
+**/pretrained_models/
+**/saved_model/
+*.bin
+*.h5
+*.safetensors
+*.msgpack
+
+# ============ uniapp 产物 / 依赖 ============
+chain-cloud-customer-uniapp/unpackage/
+chain-cloud-customer-uniapp/node_modules/
+chain-cloud-customer-uniapp/.hbuilderx/
+
+# ============ vm-env 中间件运行时数据卷 ============
+chain-cloud-vm-env/docker-compose/shared/neo4j/data/
+chain-cloud-vm-env/docker-compose/shared/neo4j/logs/
+chain-cloud-vm-env/docker-compose/shared/mongodb/data/
+chain-cloud-vm-env/docker-compose/shared/mongodb/logs/
+chain-cloud-vm-env/docker-compose/shared/mysql/data/
+chain-cloud-vm-env/docker-compose/shared/mysql/logs/
+chain-cloud-vm-env/docker-compose/shared/redis/data/
+chain-cloud-vm-env/docker-compose/shared/nacos/data/
+chain-cloud-vm-env/docker-compose/shared/nacos/logs/
+chain-cloud-vm-env/docker-compose/shared/rabbitmq/data/
+chain-cloud-vm-env/docker-compose/shared/xxl-job/data/
+chain-cloud-vm-env/docker-compose/shared/seata/data/
+chain-cloud-vm-env/docker-compose/shared/eaglemap/logs/
+chain-cloud-vm-env/docker-compose/shared/*/data/
+chain-cloud-vm-env/docker-compose/shared/*/logs/
+chain-cloud-vm-env/docker-compose/*/data/
+chain-cloud-vm-env/docker-compose/*/logs/
+*.pid
+*.rdq
+*.wal
+*.turtle
+*.DBShell
+WiredTiger*
+
+# ============ 私钥 / 证书 / 备份（敏感，2026-12-05 扫描补充） ============
+# 公钥例外，放行网关验签所需 pub.key
+*.key
+!pub.key
+*.p12
+*.pfx
+*.jks
+*.keystore
+*.bak
+# 微信开发者工具私有配置
+project.private.config.json
