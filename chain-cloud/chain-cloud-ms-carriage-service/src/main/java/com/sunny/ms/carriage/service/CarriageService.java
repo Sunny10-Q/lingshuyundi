@@ -43,4 +43,6 @@ public interface CarriageService extends IService<CarriageEntity> {
      * @return 运费模板
      */
     CarriageEntity findByTemplateType(Integer templateType);
+
+    void delete(Long id);
 }

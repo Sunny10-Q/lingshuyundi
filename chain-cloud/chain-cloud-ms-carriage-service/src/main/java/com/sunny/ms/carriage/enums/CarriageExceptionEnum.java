@@ -12,7 +12,8 @@ public enum CarriageExceptionEnum implements BaseExceptionEnum {
     ECONOMIC_ZONE_CITY_REPEAT(1002, "经济区互寄关联城市重复"),
     NOT_FOUND(1003, "寄/收地址所属区域暂无计价规则，无法下单"),
     METHOD_CALL_ERROR(1004, "方法调用错误，经济区互寄不通过该方法查询模板"),
-    SAVE_OR_UPDATE_ERROR(1005, "新增或更新运费模板失败");
+    SAVE_OR_UPDATE_ERROR(1005, "新增或更新运费模板失败"),
+    DELETE_ERROR(1006,"删除运费模板失败");
 
     private Integer code;
     private Integer status;

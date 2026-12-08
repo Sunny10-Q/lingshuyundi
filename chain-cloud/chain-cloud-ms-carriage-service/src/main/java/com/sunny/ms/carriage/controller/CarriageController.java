@@ -40,4 +40,16 @@ public class CarriageController {
         return carriageService.compute(waybillDTO);
     }
 
+
+
+    /**
+     * 删除运费模板
+     *
+     * @param id 运费模板id
+     */
+    @DeleteMapping("{id}")
+    public void delete(@PathVariable("id") Long id){
+        carriageService.delete(id);
+    }
+
 }
