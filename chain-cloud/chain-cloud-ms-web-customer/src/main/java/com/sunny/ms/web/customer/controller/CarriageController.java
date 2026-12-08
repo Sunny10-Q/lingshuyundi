@@ -28,7 +28,7 @@ public class CarriageController {
     @PostMapping("/compute")
     @ApiOperation("运费计算 - 根据运输距离和重量计算运费")
     public R<CarriageComputeResponseVO> compute(
-            @ApiParam("运输信息描述") @RequestParam("question") String question) {
+            @ApiParam("运输信息描述") @RequestBody String question) {
         try {
             return R.success(carriageService.compute(question));
         } catch (Exception e) {
