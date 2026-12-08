@@ -36,6 +36,9 @@ public class RiskControlServiceImpl implements RiskControlService {
     @Value("${agent.risk.login}")
     private Long riskLoginAgentId;
 
+    @Value("${agent.risk.refreshToken}")
+    private Long riskRefreshTokenAgentId;
+
 
     //实现登录风控逻辑
     @Override
@@ -85,6 +88,17 @@ public class RiskControlServiceImpl implements RiskControlService {
 
     @Override
     public RiskRefreshTokenResponse assessRefreshTokenRisk(String body) {
-        return null;
+        log.info("【AI风控服务(RefreshToken)】开始调用AI服务,body:{}",body);
+        //拼接参数
+        var question = StrUtil.format("分析 refresh_token 风险：{}", body);
+        //构建请求参数
+        var chatRequestDTO = ChatRequestDTO.builder()
+                .question(question)
+                .sessionId(AgentServerClient.DEFAULT_SESSION_ID)
+                .userToken(AgentServerClient.DEFAULT_USER_TOKEN)
+                .agentId(this.riskRefreshTokenAgentId)
+                .build();
+        var result=this.agentServerClient.chat(chatRequestDTO);
+        return JSONUtil.toBean(result, RiskRefreshTokenResponse.class);
     }
 }

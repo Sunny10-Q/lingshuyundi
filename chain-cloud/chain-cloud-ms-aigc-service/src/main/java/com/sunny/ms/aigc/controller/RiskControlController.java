@@ -1,15 +1,13 @@
 package com.sunny.ms.aigc.controller;
 
 import com.sunny.chaincloud.domain.aigc.domain.RiskLoginResponse;
+import com.sunny.chaincloud.domain.aigc.domain.RiskRefreshTokenResponse;
 import com.sunny.ms.aigc.service.RiskControlService;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 @Slf4j
 @RestController
@@ -37,6 +35,18 @@ public class RiskControlController {
                                              @RequestParam("loginIp") String loginIp,
                                              @RequestParam("deviceInfo") String deviceInfo){
         return riskControlService.assessLoginRisk(account, userType, loginIp, deviceInfo);
+    }
+
+    /**
+     * refreshToken风险评估
+     *
+     * @param body  评估的信息
+     * @return 风险评估结果
+     */
+    @ApiOperation("评估刷新令牌的风险")
+    @PostMapping("/refreshToken")
+    public RiskRefreshTokenResponse assessRefreshTokenRisk(@RequestBody String body) {
+        return riskControlService.assessRefreshTokenRisk(body);
     }
 
 }

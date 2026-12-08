@@ -1,8 +1,11 @@
 package com.sunny.chaincloud.api.aigc;
 
+import com.sunny.chaincloud.domain.aigc.domain.ComputeCarriageResponse;
 import com.sunny.chaincloud.domain.aigc.domain.RiskLoginResponse;
+import com.sunny.chaincloud.domain.aigc.domain.RiskRefreshTokenResponse;
 import org.springframework.cloud.openfeign.FeignClient;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestParam;
 import springfox.documentation.annotations.ApiIgnore;
 
@@ -24,4 +27,23 @@ public interface AIGCFeign {
                                       @RequestParam("userType") Integer userType,
                                       @RequestParam("loginIp") String loginIp,
                                       @RequestParam("deviceInfo") String deviceInfo);
+
+
+    /**
+     * refreshToken 风险评估
+     *
+     * @param body 评估的信息
+     * @return 风险评估结果
+     */
+    @PostMapping("/risk/refreshToken")
+    RiskRefreshTokenResponse assessRefreshTokenRisk(@RequestBody String body);
+
+    /**
+     * 运费计算 - 根据运输距离和重量计算运费
+     *
+     * @param question 运输信息描述（例如：从北京到上海，5kg）
+     * @return 运费计算结果
+     */
+    @PostMapping("/carriage/compute")
+    ComputeCarriageResponse computeCarriage(@RequestParam("question") String question);
 }

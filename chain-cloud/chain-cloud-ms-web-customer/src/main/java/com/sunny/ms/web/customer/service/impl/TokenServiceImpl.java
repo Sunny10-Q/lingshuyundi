@@ -3,10 +3,15 @@ package com.sunny.ms.web.customer.service.impl;
 import cn.hutool.core.date.DateField;
 import cn.hutool.core.map.MapUtil;
 import cn.hutool.crypto.SecureUtil;
+import cn.hutool.json.JSONUtil;
+import com.sunny.chaincloud.api.aigc.AIGCFeign;
 import com.sunny.chaincloud.common.constant.Constants;
+import com.sunny.chaincloud.common.exception.CCWebException;
+import com.sunny.chaincloud.common.util.HttpUtil;
 import com.sunny.chaincloud.common.util.JwtUtils;
 import com.sunny.chaincloud.common.util.ObjectUtil;
 import com.sunny.chaincloud.common.util.StrUtil;
+import com.sunny.chaincloud.domain.aigc.enums.RiskLevel;
 import com.sunny.ms.web.customer.properties.JwtProperties;
 import com.sunny.ms.web.customer.service.MemberService;
 import com.sunny.ms.web.customer.service.TokenService;
@@ -28,6 +33,9 @@ public class TokenServiceImpl implements TokenService {
     private StringRedisTemplate stringRedisTemplate;
     @Resource
     private MemberService memberService;
+
+    @Resource
+    private AIGCFeign aigcFeign;
 
     public String createAccessToken(Map<String, Object> claims) {
         //生成短令牌的有效期时间单位为：分钟
@@ -74,6 +82,11 @@ public class TokenServiceImpl implements TokenService {
         // 从claims中获取用户id
         var userId = MapUtil.getLong(originClaims, Constants.GATEWAY.USER_ID);
 
+        // ★ 评估刷新token的风险
+        if (this.checkRefreshTokenRisk(userId)) {
+            throw new CCWebException("此次刷新token操作处于高风险等级，请重新登录");
+        }
+
         // 更新用户登录信息
         this.memberService.updateLoginInfo(userId);
 
@@ -89,5 +102,38 @@ public class TokenServiceImpl implements TokenService {
                 .refreshToken(newRefreshToken)
                 .build();
     }
+
+
+    private boolean checkRefreshTokenRisk(Long userId){
+
+        //根据用户id获取用户登录信息
+        var loginInfo = this.memberService.getLoginInfo(userId);
+
+        //补充当前刷新ip和设备信息
+        loginInfo.setRefreshIP(HttpUtil.getClientIp());
+        loginInfo.setLoginDeviceInfo(HttpUtil.getDeviceInfo());
+
+        //快速检查，IP和设备是否发生变化
+        // 第一步：快速检查 - IP 和设备是否都没有变化
+        if (StrUtil.equals(loginInfo.getLoginIP(), loginInfo.getRefreshIP())
+                && StrUtil.equals(loginInfo.getLoginDeviceInfo(), loginInfo.getRefreshDeviceInfo())) {
+            // ip和设备信息都与登录时一致，属于安全情况
+            return false;
+        }
+
+        // 第二步：快速检查 - IP 和设备是否同时变化
+        if (StrUtil.notEquals(loginInfo.getLoginIP(), loginInfo.getRefreshIP())
+                && StrUtil.notEquals(loginInfo.getLoginDeviceInfo(), loginInfo.getRefreshDeviceInfo())) {
+            // 刷新ip和登录ip不一致 并且 刷新设备信息和登录设备信息不一致，属于高风险情况
+            return true;
+        }
+
+        // 第三步：调用AI服务进行精确评估（仅IP或仅设备变化的情况）
+        var riskRefreshTokenResponse = this.aigcFeign.assessRefreshTokenRisk(JSONUtil.toJsonStr(loginInfo));
+        // 高风险，拒绝生成新的token
+        return riskRefreshTokenResponse.getRiskLevel() == RiskLevel.HIGH;
+    }
+
+
 
 }

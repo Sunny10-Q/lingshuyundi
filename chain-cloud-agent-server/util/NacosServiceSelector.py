@@ -1,7 +1,10 @@
 import random
 from typing import List, Dict, Optional
 
-from config import nacos_config, logger
+# 注意：此处不在模块顶层导入 config，
+# 因为 config/__init__.py 会先导入 ConfigManager -> util/__init__.py -> 本模块，
+# 顶层导入 config 会形成循环导入（此时 config 尚未完成初始化）。
+# 改为在方法内部惰性导入，既保持 util.NacosServiceSelector 可导出，又避免循环依赖。
 
 
 class NacosServiceSelector:
@@ -20,6 +23,9 @@ class NacosServiceSelector:
         Returns:
             选中的服务实例信息，包含 ip 和 port，如果没有可用实例则返回 None
         """
+        # 惰性导入，避免 util 包初始化时与 config 包形成循环导入
+        from config import nacos_config, logger
+
         # 从 Nacos 获取微服务列表
         instances = nacos_config.get_discovery_client().list_naming_instance(service_name).get("hosts", [])
         if not instances:
