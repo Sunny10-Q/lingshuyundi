@@ -21,3 +21,5 @@ agent:
     refreshToken: 1002  #评估RefreshToken风控Agent
   carriage:
     compute: 1003
+  parcel:
+    item-check: 1004

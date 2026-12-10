@@ -17,11 +17,13 @@ class SystemPromptConfig:
     chat_risk_message: str = ""
     chat_refresh_token_risk_message: str = ""
     chat_compute_message: str = ""
+    chat_parcel_item_check_message: str=""
 
     _config_map: dict = field(default_factory=lambda: {
         PROMPT_RISK_CHAT_DATA_ID: "chat_risk_message",
         PROMPT_REFRESH_TOKEN_RISK_CHAT_DATA_ID:"chat_refresh_token_risk_message",
         PROMPT_COMPUTE_CHAT_DATA_ID: "chat_compute_message",
+        PROMPT_PARCEL_ITEM_CHECK_CHAT_DATA_ID : "chat_parcel_item_check_message"
     })
 
     _snapshots: dict = field(default_factory=dict)  # 用于存放 MD5 快照

@@ -3,12 +3,14 @@ package com.sunny.ms.web.customer.service.impl;
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.collection.ListUtil;
+import cn.hutool.core.convert.Convert;
 import cn.hutool.core.date.LocalDateTimeUtil;
 import cn.hutool.core.img.ImgUtil;
 import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.extra.qrcode.QrCodeUtil;
 import com.alibaba.cloud.commons.lang.StringUtils;
 import com.google.zxing.BarcodeFormat;
+import com.sunny.chaincloud.api.aigc.AIGCFeign;
 import com.sunny.chaincloud.api.base.common.AreaFeign;
 import com.sunny.chaincloud.api.oms.CargoFeign;
 import com.sunny.chaincloud.api.oms.GoodFeign;
@@ -21,6 +23,7 @@ import com.sunny.chaincloud.api.work.PickupDispatchTaskFeign;
 import com.sunny.chaincloud.api.work.TransportOrderFeign;
 import com.sunny.chaincloud.common.exception.CCWebException;
 import com.sunny.chaincloud.common.util.PageResponse;
+import com.sunny.chaincloud.common.util.StrUtil;
 import com.sunny.chaincloud.common.util.UserThreadLocal;
 import com.sunny.chaincloud.domain.base.basic.AreaDTO;
 import com.sunny.chaincloud.domain.oms.domain.*;
@@ -103,6 +106,9 @@ public class OmsServiceImpl implements OmsService {
 
     @Resource
     private TrackFeign trackFeign;
+
+    @Resource
+    private AIGCFeign aigcFeign;
 
     /**
      * 根据ID查询
@@ -342,6 +348,16 @@ public class OmsServiceImpl implements OmsService {
             throw new CCWebException("您的寄件人收件人地址相同，请重新填写");
         }
 
+        //判断物品类型
+        if(ObjectUtil.isEmpty(mailingSaveVO.getGoodsType())){
+            // 如果物品类型为空，基于AI技术对物品名称进行检查
+            var checkParcelItem = this.aigcFeign.checkParcelItem(mailingSaveVO.getGoodsName());
+            if (checkParcelItem.getIsProhibited()) {
+                var msg = StrUtil.format("填写的物品属于违禁品，请重新填写。原因：{}", checkParcelItem.getReason());
+                throw new CCWebException(msg);
+            }
+            mailingSaveVO.setGoodsType(Convert.toStr(checkParcelItem.getCategoryId()));
+        }
         MailingSaveDTO mailingSaveDTO = BeanUtil.toBean(mailingSaveVO, MailingSaveDTO.class);
         mailingSaveDTO.setMemberId(userId);
         OrderDTO orderDTO = orderFeign.mailingSave(mailingSaveDTO);

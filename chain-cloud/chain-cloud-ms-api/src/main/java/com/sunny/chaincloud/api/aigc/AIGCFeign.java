@@ -1,6 +1,7 @@
 package com.sunny.chaincloud.api.aigc;
 
 import com.sunny.chaincloud.domain.aigc.domain.ComputeCarriageResponse;
+import com.sunny.chaincloud.domain.aigc.domain.ParcelItemCheckResponse;
 import com.sunny.chaincloud.domain.aigc.domain.RiskLoginResponse;
 import com.sunny.chaincloud.domain.aigc.domain.RiskRefreshTokenResponse;
 import org.springframework.cloud.openfeign.FeignClient;
@@ -46,4 +47,13 @@ public interface AIGCFeign {
      */
     @PostMapping("/carriage/compute")
     ComputeCarriageResponse computeCarriage(@RequestParam("question") String question);
+
+    /**
+     * 包裹物品检查 - 判断物品分类及是否禁寄
+     *
+     * @param itemName 物品名称
+     * @return 检查结果
+     */
+    @PostMapping("/parcel/item/check")
+    ParcelItemCheckResponse checkParcelItem(@RequestParam("itemName") String itemName);
 }
